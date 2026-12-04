@@ -1,0 +1,276 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+.sr{display:grid;gap:var(--cds-gap-lg)}
+.sr-head h1{font-family:var(--font-anthropic-serif);font-weight:400;font-size:clamp(28px,4vw,40px);line-height:1.1;margin:0 0 var(--cds-gap-sm)}
+.sr-lede{font-size:var(--cds-font-size-heading);margin:0;max-width:62ch}
+.sr-controls{display:flex;flex-wrap:wrap;gap:var(--cds-gap-md);align-items:end}
+.sr-controls label{display:grid;gap:4px;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.sr-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg)}
+.sr-card h2{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0 0 4px}
+.sr-sub{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);margin:0 0 var(--cds-gap-md)}
+.sr-scroll{overflow-x:auto}
+.sr-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.sr-table th{font-weight:var(--cds-font-weight-medium);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);text-align:right;padding:6px 8px;border-bottom:1px solid var(--color-border-line);white-space:nowrap}
+.sr-table td{text-align:right;padding:8px;border-bottom:1px solid var(--color-border-line);white-space:nowrap}
+.sr-table th:first-child,.sr-table td:first-child{text-align:left}
+.sr-table tbody tr{cursor:pointer}
+.sr-table tbody tr.is-picked{background:color-mix(in srgb,var(--color-fg) 6%,transparent)}
+.sr-zone{display:inline-flex;align-items:center;gap:6px}
+.sr-dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.z-Fresh{background:var(--color-ok)}.z-Normal{background:var(--cds-chart-muted)}.z-Elevated{background:var(--color-warn)}.z-High{background:var(--color-bad)}
+.sr-chart{position:relative;min-height:300px}
+.sr-chart svg{display:block;width:100%}
+.sr-chart text{font-size:12px;fill:var(--cds-text-secondary)}
+.sr-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:6px 8px;font-size:var(--cds-font-size-caption);white-space:nowrap}
+.sr-legend{display:flex;flex-wrap:wrap;gap:var(--cds-gap-md);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin-top:var(--cds-gap-sm)}
+.sr-grid2{display:grid;gap:var(--cds-gap-lg);grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.sr-notes p{margin:0 0 var(--cds-gap-sm);max-width:70ch}
+@media(max-width:600px){.sr-table{font-size:13px}.sr-table th,.sr-table td{padding:6px 4px}.sr-hide-sm{display:none}}
+</style>
+
+<div class="sr">
+  <header class="sr-head" id="summary">
+    <h1>Catcher Strain Report</h1>
+    <p class="sr-lede"><b data-draw="n-hot" data-source="team_summary" data-field="elevated_or_high" data-row="0" class="dash-skeleton"></b> of <b data-draw="n-all" data-source="team_summary" data-field="catchers" data-row="0" class="dash-skeleton"></b> catchers on <b data-draw="team-name" data-source="team_summary" data-field="team" data-row="0" class="dash-skeleton"></b> head into the next game in the Elevated or High strain zone. Highest: <b data-draw="top-name" data-source="team_summary" data-field="top_catcher" data-row="0" class="dash-skeleton"></b> at <b data-draw="top-val" data-source="team_summary" data-field="top_strain" data-row="0" class="dash-skeleton"></b>.</p>
+  </header>
+
+  <div class="sr-controls" id="filters">
+    <label>Team<select class="dash-select" data-draw="team-select" aria-label="Team" data-source="strain_daily"></select></label>
+    <label>Week ending<select class="dash-select" data-draw="week-select" aria-label="Week ending" data-source="strain_daily"></select></label>
+  </div>
+
+  <section class="sr-card" id="team-week">
+    <h2>This week, catcher by catcher</h2>
+    <p class="sr-sub">Acute is the strain he carries into his next game, which clears within 2 to 3 days. Chronic is his average daily load over the last 28 days. On both, 100 is an everyday starter's normal. Tap a row to see his season.</p>
+    <div class="sr-scroll">
+      <table class="sr-table" data-source="team_week" data-row-key="catcher_id">
+        <thead><tr>
+          <th data-field="catcher">Catcher</th>
+          <th data-field="strain_next">Acute</th>
+          <th data-field="zone_next">Zone</th>
+          <th data-field="after_1_off">Acute after 1 day off</th>
+          <th data-field="chronic_28">Chronic (28 days)</th>
+          <th data-field="starts_week">Starts (7 days)</th>
+          <th data-field="pitches_week" class="sr-hide-sm">Pitches caught (7 days)</th>
+          <th data-field="consec_days">Days caught in a row</th>
+          <th data-field="slaa_plus_10" class="sr-hide-sm">Framing SLAA+ (last 10)</th>
+        </tr></thead>
+        <tbody data-draw="team-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="sr-card" id="season-chart">
+    <h2>Acute and chronic strain: <span data-draw="pick-name" data-source="team_week" data-field="catcher">—</span></h2>
+    <p class="sr-sub">Solid line: acute strain at the end of each day. Dashed line: chronic, his 28-day average load. Dots are games he caught, colored by his zone going in. The shaded strip is the selected week.</p>
+    <div class="sr-chart" data-draw="season-line" data-source="strain_daily"></div>
+    <div class="sr-legend"><span>— acute · - - chronic (28 days)</span><span class="sr-zone"><i class="sr-dot z-Fresh"></i>Fresh, under 50</span><span class="sr-zone"><i class="sr-dot z-Normal"></i>Normal, 50 to 130</span><span class="sr-zone"><i class="sr-dot z-Elevated"></i>Elevated, 130 to 160</span><span class="sr-zone"><i class="sr-dot z-High"></i>High, 160 and up</span></div>
+  </section>
+
+  <div class="sr-grid2">
+    <section class="sr-card" id="zones">
+      <h2>What each zone costs</h2>
+      <p class="sr-sub">Compared with the same catcher's own normal that season. Framing in extra strikes per 100 takes; bat speed in mph.</p>
+      <div class="sr-scroll">
+        <table class="sr-table" data-source="zones" data-row-key="zone">
+          <thead><tr>
+            <th data-field="zone">Zone</th>
+            <th data-field="share_of_games">Share of games</th>
+            <th data-field="framing_2021_24">Framing 2021–24</th>
+            <th data-field="framing_2025_26">Framing 2025–26</th>
+            <th data-field="bat_speed_mph_2024_26">Bat speed 2024–26</th>
+          </tr></thead>
+          <tbody data-draw="zone-rows"></tbody>
+        </table>
+      </div>
+    </section>
+    <section class="sr-card sr-notes" id="how">
+      <h2>How the strain score works</h2>
+      <p>Every pitch caught adds strain, weighted by its leverage index, so a 9th-inning pitch in a tie game counts for more than one in a blowout.</p>
+      <p>Strain fades as he recovers: about 40% of the carried strain clears after a day he catches and about half after a day he doesn't. Most of it is gone within 2 to 3 days.</p>
+      <p>Chronic load is shown for context. It did not predict framing or bat speed once acute strain was known, over the next game or the next 2 weeks, and heavy first halves did not lead to bigger late-season drops. A catcher above his own 28-day normal did get hurt a bit more often in 2021–24, but that did not hold up in 2025–26, so it is not a risk flag yet.</p>
+      <p>Fit on 2021–24 and checked on 2025–26. The zone costs are small per game but show up in both sets of seasons, and they likely understate fatigue because managers already rest tired catchers.</p>
+    </section>
+  </div>
+</div>
+
+<script>
+window.SR = {
+  DP: 0.6, DR: 0.5,
+  zone: (v) => v < 50 ? 'Fresh' : v < 130 ? 'Normal' : v < 160 ? 'Elevated' : 'High',
+  addDays: (s, n) => { const d = new Date(s + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); },
+  fmtDate: d3.utcFormat('%b %-d'),
+  parse: (s) => new Date(s + 'T00:00:00Z')
+};
+
+dash.calc('team_week', {
+  title: 'Team catchers for the selected week',
+  description: 'Each catcher who caught or hit for the team in the last 28 days of the selected week, with his strain going into the next game.',
+  inputs: ['strain_daily'],
+  fn: (daily) => {
+    const p = dash.params(), team = p.team || 'TB', end = p.week || '2026-09-27';
+    const d0 = (s, n) => { const d = new Date(s + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+    const w0 = d0(end, -6), m0 = d0(end, -27);
+    const by = new Map();
+    for (const r of daily) { if (r.date > end) continue; if (!by.has(r.catcher_id)) by.set(r.catcher_id, []); by.get(r.catcher_id).push(r); }
+    const out = [];
+    for (const [id, rows] of by) {
+      rows.sort((a, b) => a.date < b.date ? -1 : 1);
+      const recent = rows.filter((r) => r.date >= m0 && r.team === team && (+r.caught || +r.dh_day));
+      if (!recent.length) continue;
+      const last = rows[rows.length - 1];
+      const week = rows.filter((r) => r.date >= w0);
+      let consec = 0; for (let i = rows.length - 1; i >= 0 && +rows[i].caught; i--) consec++;
+      const games = rows.filter((r) => +r.takes > 0).slice(-10);
+      const s = d3.sum(games, (r) => +r.strikes), e = d3.sum(games, (r) => +r.exp_strikes);
+      const sn = +last.strain_out;
+      const month = rows.filter((r) => r.date >= m0);
+      const chronic = Math.round(100 * (d3.sum(month, (r) => +r.strain_points) / 28) / 83.1);
+      out.push({ catcher_id: id, catcher: last.catcher, team, strain_next: sn,
+        zone_next: sn < 50 ? 'Fresh' : sn < 130 ? 'Normal' : sn < 160 ? 'Elevated' : 'High',
+        after_1_off: Math.round(sn * 0.5), chronic_28: chronic, starts_week: d3.sum(week, (r) => +r.started),
+        pitches_week: d3.sum(week, (r) => +r.pitches), consec_days: consec,
+        slaa_plus_10: e > 0 ? Math.round(100 * s / e) : null });
+    }
+    return out.sort((a, b) => b.strain_next - a.strain_next);
+  }
+});
+
+dash.calc('team_summary', {
+  title: 'Team strain summary',
+  description: 'How many of the team catchers go into the next game in the Elevated or High zone, and who carries the most strain.',
+  inputs: ['team_week'],
+  fn: (rows) => {
+    if (!rows.length) return [{ team: dash.params().team || 'TB', catchers: 0, elevated_or_high: 0, top_catcher: '—', top_strain: 0 }];
+    return [{ team: rows[0].team, catchers: rows.length, elevated_or_high: rows.filter((r) => r.strain_next >= 130).length,
+      top_catcher: rows[0].catcher, top_strain: rows[0].strain_next }];
+  }
+});
+
+for (const [name, field] of [['n-hot', 'elevated_or_high'], ['n-all', 'catchers'], ['team-name', 'team'], ['top-name', 'top_catcher'], ['top-val', 'top_strain']]) {
+  dash.draw(name, (el) => {
+    const s = dash.data('team_summary');
+    if (s.status === 'loading') return;
+    el.classList.remove('dash-skeleton');
+    el.textContent = s.status === 'ok' && s.data && s.data[0] ? String(s.data[0][field]) : '—';
+  });
+}
+
+dash.draw('team-select', (sel) => {
+  const g = dash.data('strain_daily');
+  const teams = g.status === 'ok' ? [...new Set(g.data.map((r) => r.team))].filter(Boolean).sort() : [];
+  sel.replaceChildren(...teams.map((t) => new Option(t, t)));
+  sel.value = dash.params().team || 'TB';
+  sel.onchange = () => dash.setParams({ team: sel.value, catcher: '' });
+});
+
+dash.draw('week-select', (sel) => {
+  const g = dash.data('strain_daily');
+  const opts = [];
+  if (g.status === 'ok' && g.data.length) {
+    const dates = g.data.map((r) => r.date), lo = d3.min(dates), hi = d3.max(dates);
+    let d = new Date(lo + 'T00:00:00Z'); while (d.getUTCDay() !== 0) d.setUTCDate(d.getUTCDate() + 1);
+    for (; d.toISOString().slice(0, 10) <= hi; d.setUTCDate(d.getUTCDate() + 7)) opts.push(d.toISOString().slice(0, 10));
+    if (opts[opts.length - 1] !== hi) opts.push(hi);
+  }
+  sel.replaceChildren(...opts.reverse().map((s) => new Option(d3.utcFormat('%b %-d, %Y')(new Date(s + 'T00:00:00Z')), s)));
+  sel.value = dash.params().week || '2026-09-27';
+  sel.onchange = () => dash.setParams({ week: sel.value });
+});
+
+dash.draw('team-rows', (tb) => {
+  const g = dash.data('team_week');
+  tb.replaceChildren();
+  if (g.status !== 'ok') {
+    if (g.status === 'error') { const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = 9; td.textContent = 'The strain data did not load.'; }
+    return;
+  }
+  const pick = dash.params().catcher || (g.data[0] && g.data[0].catcher_id);
+  for (const r of g.data) {
+    const tr = tb.insertRow(); tr.dataset.key = r.catcher_id;
+    if (r.catcher_id === pick) tr.classList.add('is-picked');
+    tr.onclick = () => dash.setParams({ catcher: r.catcher_id });
+    const c = (v) => { const td = tr.insertCell(); td.textContent = v; return td; };
+    c(r.catcher); c(String(r.strain_next));
+    const z = tr.insertCell(); const sp = document.createElement('span'); sp.className = 'sr-zone';
+    const dot = document.createElement('i'); dot.className = 'sr-dot z-' + r.zone_next; sp.append(dot, document.createTextNode(r.zone_next)); z.append(sp);
+    c(String(r.after_1_off)); c(String(r.chronic_28)); c(String(r.starts_week));
+    c(String(r.pitches_week)).className = 'sr-hide-sm'; c(String(r.consec_days));
+    c(r.slaa_plus_10 == null ? '—' : String(r.slaa_plus_10)).className = 'sr-hide-sm';
+  }
+  if (!g.data.length) { const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = 9; td.textContent = 'No catchers appeared for this team in the 4 weeks before this date.'; }
+});
+
+dash.draw('pick-name', (el) => {
+  const g = dash.data('team_week');
+  if (g.status !== 'ok' || !g.data.length) { el.textContent = '—'; return; }
+  const id = dash.params().catcher || g.data[0].catcher_id;
+  const r = g.data.find((x) => x.catcher_id === id) || g.data[0];
+  el.textContent = r.catcher; el.dataset.where = 'catcher_id=' + r.catcher_id;
+});
+
+dash.draw('season-line', (el) => {
+  const g = dash.data('strain_daily'), t = dash.data('team_week');
+  el.replaceChildren();
+  if (g.status === 'error') { el.textContent = 'The strain data did not load.'; return; }
+  if (g.status !== 'ok' || t.status !== 'ok' || !t.data.length) { el.textContent = '—'; return; }
+  const id = dash.params().catcher || t.data[0].catcher_id;
+  const rows = g.data.filter((r) => r.catcher_id === id).sort((a, b) => a.date < b.date ? -1 : 1);
+  if (!rows.length) { el.textContent = '—'; return; }
+  const end = dash.params().week || '2026-09-27';
+  const W = el.clientWidth || 600, H = 300, m = { t: 12, r: 12, b: 26, l: 40 };
+  const x = d3.scaleUtc().domain(d3.extent(rows, (r) => SR.parse(r.date))).range([m.l, W - m.r]);
+  const ymax = Math.max(200, d3.max(rows, (r) => +r.strain_out) * 1.05);
+  const y = d3.scaleLinear().domain([0, ymax]).range([H - m.b, m.t]).nice();
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img')
+    .attr('aria-label', `Daily carried strain for ${rows[rows.length - 1].catcher}, 2026 season`);
+  const bands = [[0, 50, 'var(--color-ok)'], [130, 160, 'var(--color-warn)'], [160, y.domain()[1], 'var(--color-bad)']];
+  svg.append('g').selectAll('rect').data(bands).join('rect').attr('x', m.l).attr('width', W - m.l - m.r)
+    .attr('y', (b) => y(b[1])).attr('height', (b) => y(b[0]) - y(b[1])).style('fill', (b) => b[2]).style('opacity', 0.08);
+  const wx0 = x(SR.parse(SR.addDays(end, -6))), wx1 = x(SR.parse(end));
+  svg.append('rect').attr('x', wx0 - 2).attr('width', Math.max(4, wx1 - wx0 + 4)).attr('y', m.t).attr('height', H - m.t - m.b)
+    .style('fill', 'var(--color-fg)').style('opacity', 0.07);
+  svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(W < 520 ? 4 : 7).tickFormat(d3.utcFormat('%b')).tickSizeOuter(0))
+    .call((a) => a.selectAll('line,path').style('stroke', 'var(--cds-chart-axis)'));
+  svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).tickValues([0, 50, 100, 130, 160, 200].filter((v) => v <= y.domain()[1])).tickSize(-(W - m.l - m.r)))
+    .call((a) => { a.select('.domain').remove(); a.selectAll('line').style('stroke', 'var(--cds-chart-grid)'); });
+  svg.append('path').datum(rows).attr('fill', 'none').style('stroke', dash.colors[0]).attr('stroke-width', 1.75)
+    .attr('d', d3.line().x((r) => x(SR.parse(r.date))).y((r) => y(+r.strain_out)));
+  const pts = rows.map((r) => +r.strain_points);
+  const chron = rows.map((r, i) => i < 13 ? null : { date: r.date, v: 100 * (d3.sum(pts.slice(Math.max(0, i - 27), i + 1)) / Math.min(28, i + 1)) / 83.1 }).filter(Boolean);
+  svg.append('path').datum(chron).attr('fill', 'none').style('stroke', 'var(--color-fg)').style('opacity', 0.55).attr('stroke-width', 1.5).attr('stroke-dasharray', '5 4')
+    .attr('d', d3.line().x((c) => x(SR.parse(c.date))).y((c) => y(c.v)));
+  const games = rows.filter((r) => +r.caught);
+  svg.append('g').selectAll('circle').data(games).join('circle').attr('cx', (r) => x(SR.parse(r.date))).attr('cy', (r) => y(+r.strain_out)).attr('r', 3)
+    .attr('class', (r) => 'z-' + r.zone_in).style('fill', (r) => ({ Fresh: 'var(--color-ok)', Normal: 'var(--cds-chart-muted)', Elevated: 'var(--color-warn)', High: 'var(--color-bad)' })[r.zone_in]);
+  const tip = document.createElement('div'); tip.className = 'sr-tip'; tip.hidden = true; el.append(tip);
+  const bis = d3.bisector((r) => SR.parse(r.date)).center;
+  svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).style('fill', 'transparent')
+    .on('pointermove', (ev) => {
+      const [px] = d3.pointer(ev); const r = rows[bis(rows, x.invert(px))]; if (!r) return;
+      tip.hidden = false;
+      tip.textContent = `${SR.fmtDate(SR.parse(r.date))}: ${+r.caught ? (+r.pitches + ' pitches caught, went in ' + r.zone_in + ' (' + r.strain_in + ')') : (+r.dh_day ? 'DH/pinch-hit day' : 'did not catch')}. End of day ${r.strain_out}`;
+      const left = Math.min(Math.max(0, px + 10), Math.max(0, W - tip.offsetWidth));
+      tip.style.left = left + 'px'; tip.style.top = Math.max(0, y(+r.strain_out) - 36) + 'px';
+    })
+    .on('pointerleave', () => { tip.hidden = true; });
+});
+
+dash.draw('zone-rows', (tb) => {
+  const g = dash.data('zones');
+  tb.replaceChildren();
+  if (g.status === 'error') { const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = 5; td.textContent = 'The zone evidence did not load.'; return; }
+  if (g.status !== 'ok') return;
+  const s = (v, d) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(d);
+  for (const r of g.data) {
+    const tr = tb.insertRow(); tr.dataset.key = r.zone;
+    const z = tr.insertCell(); const sp = document.createElement('span'); sp.className = 'sr-zone';
+    const dot = document.createElement('i'); dot.className = 'sr-dot z-' + r.zone; sp.append(dot, document.createTextNode(r.zone)); z.append(sp);
+    tr.insertCell().textContent = Math.round(100 * r.share_of_games) + '%';
+    tr.insertCell().textContent = s(+r.framing_2021_24, 2);
+    tr.insertCell().textContent = s(+r.framing_2025_26, 2);
+    tr.insertCell().textContent = s(+r.bat_speed_mph_2024_26, 2);
+  }
+});
+</script>

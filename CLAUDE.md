@@ -6,8 +6,8 @@ project owner (Ivan Quackenbush, GitHub Quackman21)** so they aren't re-litigate
 ## What the study is
 How catcher (and position-player) workload changes performance and value over a season. Two parts:
 1. **Value (in progress):** how each position — catchers above all — generates value, split into offense and defense.
-2. **Workload (not designed yet):** game-by-game value vs. workload (consecutive days caught, rest, pitches received,
-   day-after-night, heat, travel…). Design it *with* the owner before building — he wants to discuss first.
+2. **Workload (catcher strain model, built Dec 2026):** design agreed with the owner and Turner Pruitt, then built.
+   Method, decisions and results: `STRAIN_MODEL.md`; code `src/strain/`; small results `reports/strain/`.
 
 ## Rules the owner set (follow these)
 - **Data sources: FanGraphs + pybaseball only.** IQ_Savant's own models (framing, fielding, xwOBA, etc.) are a
